@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon Special Offers</title>
+    <style>
+        /* CSS Variables and Theme Setup */
+        :root {
+            --bg-light: #F8FAFC;
+            --bg-dark: #0B0F14;
+            --text-light: #0F1111;
+            --text-dark: #E8EEF6;
+            --primary-teal: #00A8A8;
+            --highlight-yellow: #FFD814;
+            --border-light: #E1E3E8;
+            --border-dark: #1E232A;
+            --card-light: #FFFFFF;
+            --card-dark: #161A21;
+            --shadow: 0 4px 14px rgba(0,0,0,0.08);
+            --font-family: 'Inter', system-ui, -apple-system, Roboto, sans-serif;
+            --border-radius: 18px;
+            
+            /* Default to light theme */
+            --bg-color: var(--bg-light);
+            --text-color: var(--text-light);
+            --card-bg: var(--card-light);
+            --border-color: var(--border-light);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: var(--bg-dark);
+            --text-color: var(--text-dark);
+            --card-bg: var(--card-dark);
+            --border-color: var(--border-dark);
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Header */
+        .top-bar {
+            background-color: var(--card-bg);
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        
+        .search-input {
+            flex-grow: 1;
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-size: 16px;
+        }
+
+        .icon {
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* Theme Switcher */
+        #theme-switcher {
+            position: fixed;
+            top: 14px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        /* Slider Section */
+        .slider-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 20px auto;
+            aspect-ratio: 16 / 7;
+            position: relative;
+            overflow: hidden;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+        
+        .slider-wrapper {
+            display: flex;
+            height: 100%;
+            transition: transform 0.5s ease-in-out;
+        }
+
+        .slide {
+            min-width: 100%;
+            height: 100%;
+            flex-shrink: 0;
+        }
+
+        .slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain; /* Full image always visible */
+            display: block;
+        }
+
+        .slider-dots {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .dot.active {
+            background-color: white;
+        }
+
+        /* Product Grid Section */
+        .product-section {
+            padding: 0 12px 80px 12px; /* Padding for bottom nav */
+            max-width: 1200px;
+            margin: 30px auto;
+        }
+        
+        .product-section h2 {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            color: var(--primary-teal);
+        }
+        
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* Fixed 3 columns */
+            gap: 10px;
+        }
+        
+        .product-card {
+            background-color: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 12px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+
+        .product-card img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .product-card h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin: 0 0 10px 0;
+            height: 40px; /* Max 2 lines */
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+        
+        .product-button {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            text-decoration: none;
+            color: #0F1111;
+            background-color: var(--highlight-yellow);
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .product-button:hover {
+            background-color: #f7ca00;
+            box-shadow: 0 0 15px var(--highlight-yellow);
+        }
+        
+        .product-button:active {
+            transform: scale(0.98);
+        }
+        
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            box-shadow: 0 -2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            color: var(--text-color);
+            opacity: 0.7;
+        }
+
+        .nav-item.active {
+            color: var(--primary-teal);
+            opacity: 1;
+        }
+        
+        .nav-item .icon { font-size: 28px; }
+
+    </style>
+</head>
+<body>
+
+    <header class="top-bar">
+        <input type="search" class="search-input" placeholder="Search Amazon.in">
+        <span class="icon">🎙️</span>
+        <button id="theme-switcher" class="icon"></button>
+    </header>
+    
+    <main>
+        <!-- Slider Section -->
+        <section class="slider-container">
+            <div class="slider-wrapper" id="slider-wrapper">
+                <!-- Slides will be injected by JavaScript -->
+            </div>
+            <div class="slider-dots" id="slider-dots">
+                <!-- Dots will be injected by JavaScript -->
+            </div>
+        </section>
+
+        <!-- Product Display Section -->
+        <section class="product-section">
+            <h2>Today's Deals</h2>
+            <div class="product-grid" id="product-grid">
+                <!-- Products will be injected by JavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <nav class="bottom-nav">
+        <div class="nav-item active">
+            <span class="icon">🏠</span>
+            <span>Home</span>
+        </div>
+        <div class="nav-item">
+            <span class="icon">🏷️</span>
+            <span>Offers</span>
+        </div>
+        <div class="nav-item">
+            <span class="icon">❤️</span>
+            <span>Wishlist</span>
+        </div>
+        <div class="nav-item">
+            <span class="icon">👤</span>
+            <span>Profile</span>
+        </div>
+    </nav>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+    <script>
+        // --- Firebase Configuration ---
+        // IMPORTANT: Replace with your own Firebase project configuration
+      const firebaseConfig = {
+  apiKey: "AIzaSyDyWBnNUR4PYQasFa-UqZc4cLlTFWY_eE4",
+  authDomain: "ecommerce-5b87f.firebaseapp.com",
+  databaseURL: "https://ecommerce-5b87f-default-rtdb.firebaseio.com",
+  projectId: "ecommerce-5b87f",
+  storageBucket: "ecommerce-5b87f.firebasestorage.app",
+  messagingSenderId: "475902204379",
+  appId: "1:475902204379:web:485df700c552500ff7affe",
+  measurementId: "G-PW8GDXLJXP"
+};
+        
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        // --- Theme Switcher ---
+        const themeSwitcher = document.getElementById('theme-switcher');
+        const docElement = document.documentElement;
+        
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        docElement.setAttribute('data-theme', currentTheme);
+        themeSwitcher.textContent = currentTheme === 'light' ? '🌙' : '☀️';
+
+        themeSwitcher.addEventListener('click', () => {
+            const newTheme = docElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            docElement.setAttribute('data-theme', newTheme);
+            themeSwitcher.textContent = newTheme === 'light' ? '🌙' : '☀️';
+            localStorage.setItem('theme', newTheme);
+        });
+        
+        // --- Slider Functionality ---
+        const sliderWrapper = document.getElementById('slider-wrapper');
+        const sliderDotsContainer = document.getElementById('slider-dots');
+        let slides = [];
+        let dots = [];
+        let currentSlide = 0;
+        let slideInterval;
+
+        function renderSlider(sliderData) {
+            sliderWrapper.innerHTML = '';
+            sliderDotsContainer.innerHTML = '';
+            slides = [];
+            dots = [];
+            let index = 0;
+            
+            for (const key in sliderData) {
+                const slideItem = sliderData[key];
+                
+                const slide = document.createElement('a');
+                slide.href = slideItem.url;
+                slide.target = "_blank"; // Open in new tab
+                slide.className = 'slide';
+                slide.innerHTML = `<img src="${slideItem.image}" alt="Offer">`;
+                sliderWrapper.appendChild(slide);
+                slides.push(slide);
+                
+                const dot = document.createElement('div');
+                dot.className = 'dot';
+                dot.dataset.index = index;
+                dot.addEventListener('click', () => {
+                    goToSlide(parseInt(dot.dataset.index));
+                    resetInterval();
+                });
+                sliderDotsContainer.appendChild(dot);
+                dots.push(dot);
+                index++;
+            }
+            if (slides.length > 0) {
+                updateSliderUI();
+                startInterval();
+            }
+        }
+        
+        function goToSlide(slideIndex) {
+            currentSlide = slideIndex;
+            sliderWrapper.style.transform = `translateX(-${currentSlide * 100}%)`;
+            updateSliderUI();
+        }
+
+        function updateSliderUI() {
+            dots.forEach((dot, index) => {
+                dot.classList.toggle('active', index === currentSlide);
+            });
+        }
+        
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % slides.length;
+            goToSlide(currentSlide);
+        }
+
+        function startInterval() {
+            if (slides.length > 1) {
+                slideInterval = setInterval(nextSlide, 3000); // Auto-slide every 3 seconds
+            }
+        }
+        
+        function resetInterval() {
+            clearInterval(slideInterval);
+            startInterval();
+        }
+
+        // --- Product Grid Functionality ---
+        const productGrid = document.getElementById('product-grid');
+
+        function renderProducts(productData) {
+            productGrid.innerHTML = '';
+            for (const key in productData) {
+                const product = productData[key];
+                
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <img src="${product.image}" alt="${product.name}">
+                    <h3>${product.name}</h3>
+                    <a href="${product.buttonUrl}" target="_blank" class="product-button">${product.buttonText}</a>
+                `;
+                productGrid.appendChild(card);
+            }
+        }
+        
+        // --- Fetch Data from Firebase ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const slidersRef = database.ref('slider');
+            slidersRef.on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (data) renderSlider(data);
+            }, (error) => console.error(error));
+            
+            const productsRef = database.ref('products');
+            productsRef.on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (data) renderProducts(data);
+            }, (error) => console.error(error));
+        });
+    </script>
+</body>
+</html>```
